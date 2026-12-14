@@ -1,0 +1,14 @@
+{
+  "extends": "@tsconfig/strictest/tsconfig.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "Preserve",
+    "types": ["bun"],
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "incremental": true,
+    "tsBuildInfoFile": "node_modules/.cache/akane.tsbuildinfo",
+    "allowImportingTsExtensions": true
+  },
+  "include": ["tools/*.ts", "tests/*.ts", "vite.config.ts"]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "demo-gpt-6.3-astra-akane",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "VdustR",
+  "type": "module",
+  "scripts": {
+    "cards": "bun run build && bun tools/cards.ts && bun run build",
+    "build": "bun tools/build.ts",
+    "check": "vp fmt --check tools tests package.json tsconfig.json vite.config.ts && vp lint tools tests vite.config.ts && bun check",
+    "verify": "bun run check && bun run build && bun test",
+    "dev": "bun run build && vp dev dist",
+    "smoke": "bun tools/smoke.ts"
+  },
+  "devDependencies": {
+    "@total-typescript/ts-reset": "0.6.1",
+    "@tsconfig/strictest": "2.0.9",
+    "@types/bun": "1.4.5",
+    "playwright-core": "1.66.0",
+    "vite-plus": "1.10.0"
+  },
+  "packageManager": "bun@1.4.5"
+}

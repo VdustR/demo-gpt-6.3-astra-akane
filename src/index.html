@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>茜 · 蝶引月華 | Director’s Cut · 2.5</title>
+<style>
+*{box-sizing:border-box}
+body{height:100dvh;margin:0;overflow:hidden;background:radial-gradient(ellipse at 52% 29%,#fffcf1,#f6e6d4 76%,#e5c4af);color:#671e24;font-family:"Songti TC",serif}
+main,canvas,#paper{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+canvas{touch-action:none;cursor:default;outline-offset:-5px}
+
+#sun{position:absolute;left:50%;top:42%;width:min(77vh,110vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:100%;background:linear-gradient(165deg,#981e2c,#cf5743 55%,#e39369);outline:1px solid #bc8948;outline-offset:12px;box-shadow:0 0 0 21px #f8e3be40,0 0 0 22px #bd884a88}
+#paper:after{content:"";position:absolute;inset:3%;border:1px solid #af6c3144}
+#clouds{position:absolute;inset:0;width:100%;height:100%}
+header{position:fixed;left:9%;top:29%;display:grid;justify-items:center;pointer-events:none}
+h1{font:normal clamp(70px,8vw,120px)/1 "Kaiti TC","STKaiti",serif;margin:15px 0}
+small{font:12px Georgia;letter-spacing:.36em;padding-left:.36em}
+b{writing-mode:vertical-rl;background:#9c292d;color:#ffeed7;padding:7px 5px 4px;font:14px serif;letter-spacing:4px;border:1px solid #fce8cb;outline:1px solid #9c292d;margin-top:22px}
+nav{position:fixed;right:5%;bottom:7%;display:flex;gap:10px}
+button{display:grid;place-items:center;width:47px;height:47px;border:1px solid #bc8754;border-radius:50%;background:#621922;color:#ffdfaf;cursor:pointer;box-shadow:0 4px 10px #57152022}
+button:hover{background:#902d31}button:active{transform:scale(.94)}
+button:focus-visible{outline:3px solid #d88938;outline-offset:2px}
+button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round}
+aside{position:fixed;bottom:7%;left:6%;font:15px/1.8 "Songti TC",serif;letter-spacing:.1em;pointer-events:none}
+output{position:fixed;right:7%;top:23%;writing-mode:vertical-rl;letter-spacing:.18em;background:#fffaeee8;border-top:3px solid #922d2d;padding:20px 13px;opacity:0;transition:opacity .22s;pointer-events:none}
+#note{position:fixed;top:40%;left:50%;transform:translateX(-50%);background:#fff2de;padding:16px}
+[hidden]{display:none}
+@media(max-aspect-ratio: 5/4){header{top:6%;left:5%}h1{font-size:49px;margin:6px}small{font-size:9px}b{margin-top:12px;font-size:11px}aside{bottom:3.5%;font-size:12px;background:#fffaeef0;padding:3px 8px;letter-spacing:0}nav{bottom:3%}output{right:4%;top:21%}}
+body.near header,body.near aside{opacity:0}
+#lake,#fireflies{position:fixed;inset:0;pointer-events:none}
+#lake{inset:-2%;background:none;opacity:0;transition:opacity 1s}
+.night #lake{opacity:1}
+.night header,.night aside{color:#ffebbc;text-shadow:0 2px 7px #100811,0 0 14px #160c16}
+.night header{top:36%}
+.night aside{background:#091a26ae;box-shadow:0 0 22px 12px #091a26ae}
+.night output{background:#0a1727de;color:#ffebbc;border-color:#ebb86a}
+header,aside,nav{transition:opacity .4s,color .55s,top .65s}
+nav{gap:9px;align-items:center}
+button{background:#5b151be8;backdrop-filter:blur(8px)}
+.night button{background:#121626c9;border-color:#dbae6a}
+button:hover,.night button:hover{background:#8c232c}
+#sound[aria-pressed=true] .mute,.night #moonIcon,body:not(.night) #sunIcon{display:none}
+body.clean :is(header,aside,nav,output){opacity:0!important;pointer-events:none;visibility:hidden}
+#reveal{display:none;position:fixed;top:18px;right:18px;opacity:.35}
+.clean #reveal{display:grid}
+#reveal:hover,#reveal:focus-visible{opacity:1}
+#lake:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 12% 51%,#07142366,transparent 27%),linear-gradient(transparent 80%,#09101b6b)}
+@media(max-width:730px),(max-aspect-ratio: 1/1){
+ nav{right:50%;transform:translateX(50%);bottom:max(10px,env(safe-area-inset-bottom))}
+ button{width:43px;height:43px}
+ aside{display:none}
+ .night header{top:5%}
+ header{left:3%;top:5%}
+ h1{font-size:42px}
+ output{right:2%;padding:12px 7px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#water{pointer-events:none}
+#reveal{opacity:0}
+#reveal:focus-visible,#reveal:hover{opacity:1}
+@media(hover:none){#reveal{opacity:.42}}
+.clean #portrait{outline:none}
+body.night{background:#0c1d2a}
+.night #paper{visibility:hidden;transition:visibility 0s 1s}
+.night #lake{background-color:#0c1d2a}
+.night #note{color:#5b151b}
+
+{{shell.css}}</style>
+<body><main><div id="lake"></div><canvas id="water"></canvas><canvas id="portrait" tabindex="0" aria-label="茜。移動游標或拖曳讓她跟著看，按空白鍵逗她。"></canvas>
+<canvas id="fireflies"></canvas><header>
+<svg viewBox="0 0 120 38" fill="none" stroke="currentColor"><path d="M0 22Q38 22 50 28M120 22Q82 22 70 28M45 13a16 16 0 1 0 30 0A15 15 0 1 1 45 13M60 3Q59 17 51 19Q60 21 60 30Q61 21 69 19Q61 17 60 3Z"/><circle cx="37" cy="18" r="1"/><circle cx="83" cy="18" r="1"/></svg>
+<span>蝶引月華</span><h1>茜</h1><small>AKANE</small></header>
+<output aria-live="polite"></output>
+<button id="wind" title="喚蝶 · B" aria-label="喚蝶"><svg viewBox="0 0 32 32"><path d="M16 19C10 3 0 3 2 10C4 18 8 18 12 18C3 19 6 31 12 26L16 19C22 3 32 3 30 10C28 18 24 18 20 18C29 19 26 31 20 26L16 19M13 9L16 16L19 9M16 17V25"/></svg>喚蝶</button>
+<button id="story" aria-label="花吹雪" title="花吹雪 · R" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 1Q14 14 2 16Q14 17 15 31Q16 17 28 16Q16 14 15 1M25 1Q25 7 20 8Q25 8 25 14Q26 8 31 8Q26 7 25 1"/></svg>花吹雪</button>
+{{curtain.html}}{{mixer.html}}<nav><button id="settings" aria-label="聲音設定" title="聲音設定 · M" aria-controls="mixer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button>
+<button id="sound" aria-label="音效" aria-pressed="false" title="音效 · S"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM17 8q4 4 0 8"/><path class="mute" d="M3 3l18 18"/></svg></button>
+<button id="clean" aria-label="隱藏介面" title="隱藏介面 · H"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+
+<button id="zoom" title="切換近景" aria-label="切換近景"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6" /><path id="plus" d="M10 7v6"/></svg></button>
+<button id="pause" title="暫停" aria-label="暫停"><svg viewBox="0 0 24 24"><path id="icon" d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
+</nav><button id="reveal" aria-label="顯示介面" title="顯示介面 · H">✧</button><div id="note">載入中…</div></main>
+<script id="vert" type="shader">{{portrait.glsl}}</script>
+<script id="frag" type="shader">{{material.glsl}}</script>
+<script>
+const $=s=>document.querySelector(s),canvas=$('#portrait'),note=$('#note')
+const atlas=new Image(),tailMap=new Image()
+atlas.src='data:image/png;base64,ATLAS_DATA'
+tailMap.src='data:image/png;base64,TAIL_DATA'
+const img=new Image(),smiling=new Image()
+img.src='data:image/png;base64,ART_DATA'
+smiling.src='data:image/png;base64,SMILE_DATA'
+Promise.all([img.decode(),smiling.decode(),atlas.decode(),tailMap.decode()]).then(start).catch(err=>{
+ note.hidden=false;note.textContent='無法載入圖層或啟動 WebGL 2，請檢查硬體加速後重新載入。';console.error(err)
+})
+function start(){
+const gl=canvas.getContext('webgl2',{premultipliedAlpha:true,antialias:false})
+const program=gl.createProgram()
+for(const [type,id] of [[gl.VERTEX_SHADER,'#vert'],[gl.FRAGMENT_SHADER,'#frag']]){
+ const s=gl.createShader(type)
+ gl.shaderSource(s,$(id).textContent);gl.compileShader(s)
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+ gl.attachShader(program,s)
+}
+gl.linkProgram(program)
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+gl.useProgram(program)
+const pts=[],indices=[],regions=[]
+function grid(x,y,width,height,step){
+ const start=indices.length,cols=Math.ceil(width/step),rows=Math.ceil(height/step)
+ for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+  const n=pts.length/2
+  pts.push(x+width*i/cols,y+height*j/rows)
+  if(i*j)indices.push(n-cols-2,n-cols-1,n,n-cols-2,n,n-1)
+ }
+ return [start,indices.length-start]
+}
+regions.push(grid(0,-27,1254,1281,3),grid(0,0,1024,1536,18))
+const bang=grid(645,160,379,990,8)
+regions.push(bang,bang,bang,bang,bang,bang)
+function buffer(kind,data){
+ gl.bindBuffer(kind,gl.createBuffer());gl.bufferData(kind,data,gl.STATIC_DRAW)
+}
+buffer(gl.ARRAY_BUFFER,new Float32Array(pts))
+buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(indices))
+const attr=gl.getAttribLocation(program,'pos')
+gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0)
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
+for(const [unit,source] of [img,smiling,atlas,tailMap].entries()){
+ gl.activeTexture(gl.TEXTURE0+unit)
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source)
+gl.generateMipmap(gl.TEXTURE_2D)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE)
+}
+gl.uniform1i(gl.getUniformLocation(program,'expression'),1)
+gl.uniform1i(gl.getUniformLocation(program,'sheet'),2)
+gl.uniform1i(gl.getUniformLocation(program,'plume'),3)
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+const loc={}
+for(let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++){
+ const name=gl.getActiveUniform(program,i).name
+ loc[name]=gl.getUniformLocation(program,name)
+}
+let scale=innerHeight/1540,near=false,zoom=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let t=0,last=0,tx=0,ty=0,active=-10,action=-10,kind='',drag=null
+const springs={}
+function spring(name,target,w,damping=.81){
+ const s=springs[name]??={x:0,v:0}
+ s.v+=dt*(w*w*(target-s.x)-2*damping*w*s.v)
+ s.x+=dt*s.v
+ return s.x
+}
+let dt=0,dirty=true
+let sound,audible=false,night=true,light=1,pet=0,holding=false,heldAt=0
+const sky=$('#fireflies'),ctx=sky.getContext('2d')
+const water=$("#water"),ripple=water.getContext("2d")
+const lake=$('#lake')
+const dust=Array.from({length:76},(_,i)=>[Math.random(),Math.random(),i*.613,Math.random()*1.7+.7])
+const sparks=[]
+function scatter(x,y){
+ for(let i=0;i<16;i++){
+  const a=i*2.39996,r=25+Math.random()*76
+  sparks.push({x,y,vx:r*Math.cos(a),vy:r*Math.sin(a),born:t})
+ }
+ if(sparks.length>96)sparks.splice(0,sparks.length-96)
+}
+{{sprites.js}}
+function atmosphere(x,y){
+ light=1
+ const w=innerWidth,h=innerHeight
+ if(sky.width!==w||sky.height!==h){sky.width=water.width=w;sky.height=water.height=h}
+ ctx.clearRect(0,0,w,h);ripple.clearRect(0,0,w,h)
+ lake.style.transform='translate('+(-x*9)+'px,'+(-y*6)+'px)'
+
+ for(const [u,v,a,r] of dust){
+  const px=w*u+Math.sin(a+t*.77)*30-x*r*8,py=h*v+Math.cos(a*2+t*.51)*23
+  if(Math.abs(px-w*.5)<scale*150&&py<scale*410)continue
+  mote(px,py,r*.72,(.19+.65*light)*(.52+.48*Math.sin(t*1.72+a)))
+ }
+ for(let i=sparks.length-1;i>=0;i--){
+  const s=sparks[i],age=t-s.born
+  if(age>1.1){sparks.splice(i,1);continue}
+  const d=1-Math.exp(-age*3)
+  mote(s.x+s.vx*d,s.y+s.vy*d-age*37,1.6,(1-age/1.1))
+ }
+ ctx.shadowBlur=0;ctx.globalAlpha=1
+}
+{{garden.js}}
+{{mixer.js}}
+function hide(){
+ panel(false)
+ const hidden=document.body.classList.toggle('clean')
+ if(hidden)canvas.focus({preventScroll:true});else canvas.blur()
+}
+$('#clean').onclick=$('#reveal').onclick=hide
+addEventListener('keydown',e=>{
+ if(waiting||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return
+ const id={KeyM:'settings',KeyB:'wind',KeyR:'story',KeyS:'sound',KeyH:'clean',KeyZ:'zoom',KeyP:'pause'}[e.code]
+ if(id)$('#'+id).click()
+ if(e.key==="Escape"&&document.body.classList.contains("clean"))hide()
+})
+
+function resize(){
+ const d=Math.min(devicePixelRatio,2,2400/innerWidth)
+ canvas.width=innerWidth*d;canvas.height=innerHeight*d
+ gl.viewport(0,0,canvas.width,canvas.height);dirty=true
+}
+resize();addEventListener("resize",()=>{resize();dirty=true})
+const clamp=v=>Math.min(1,Math.max(-1,v))
+{{attention.js}}
+function react(type){
+ if(paused)return
+ kind=type;action=t
+ engine?.touch(kind,t)
+ const out=$('output')
+ out.textContent={pet:'嗯……再摸一下。',ear:'耳朵很敏感的。',face:'再靠近一點？',tail:'被你抓到了。',pose:'聽，風來了。'}[kind]
+ out.style.opacity=1
+}
+canvas.onpointermove=e=>{
+ aim(e)
+ if(drag&&e.clientY>oy+scale*350)holding=false
+}
+canvas.onpointerdown=e=>{
+ if(!e.isPrimary||!scale||paused)return
+ holding=false;heldAt=t
+ canvas.setPointerCapture(e.pointerId);aim(e);drag=[e.clientX,e.clientY]
+}
+canvas.onpointerup=e=>{
+ if(!drag||!e.isPrimary)return
+ if(holding){holding=false;drag=null;return}
+ const dist=Math.hypot(e.clientX-drag[0],e.clientY-drag[1]);drag=null
+ if(dist>16)return
+ if(paused)return
+ const hit=target(e.clientX,e.clientY)
+ if(hit==='flight'){call();return}
+ if(hit){scatter(e.clientX,e.clientY);react(hit)}
+}
+canvas.onpointercancel=()=>{drag=null;holding=false;leave()}
+canvas.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();react('face')}}
+$('#zoom').onclick=()=>{
+ rare=false;near=!near;began=-20;nextFlight=t+32;setCamera()
+}
+function setCamera(){
+ engine?.reset()
+ document.body.classList.toggle('near',near)
+ $('#plus').style.display=near?'none':''
+ $('#zoom').title=near?'回到原景':'切換近景'
+ $('#zoom').setAttribute('aria-label',$('#zoom').title);dirty=true
+}
+function setPause(){
+ if(!paused&&sound===undefined&&audible&&navigator.userActivation?.isActive)prepareSound(true)
+ mix()
+ $('#icon').setAttribute('d',paused?'M7 4L19 12 7 20Z':'M8 5v14M16 5v14')
+ $('#pause').title=paused?'播放':'暫停'
+ $('#pause').setAttribute('aria-label',$('#pause').title)
+}
+setPause();$('#pause').onclick=()=>{paused=!paused;drag=null;holding=false;cursor();setPause()}
+canvas.onwebglcontextlost=e=>{e.preventDefault();note.textContent='畫面中斷，正在等待顯示裝置恢復。';note.hidden=false}
+canvas.onwebglcontextrestored=()=>location.reload()
+{{show.js}}
