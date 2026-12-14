@@ -26,7 +26,7 @@ $('#quiet').onclick=()=>{
  audible=false;fault=false;preference(false);curtain(false);mix()
 }
 addEventListener('keydown',e=>{
- if(!waiting||e.repeat||e.target.closest?.('button'))return
+ if(!waiting||e.repeat||e.target.closest?.('button,a'))return
  if(e.code==='Enter'||e.code==='Space'){e.preventDefault();enter()}
 })
 

@@ -48,7 +48,7 @@ window.advance=n=>{for(let i=1;i<=n;i++)next(i*1000/60)}`);
   await page.evaluate("Promise.all([img,smiling,atlas,tailMap].map(i=>i.decode()))");
   await page.addStyleTag({
     content: `
-nav,#wind,#story,#note{display:none!important}
+nav,#wind,#story,#note,#repo{display:none!important}
 header{opacity:1!important;top:${title.top}%;left:${title.left}%;scale:${title.scale};transform-origin:left top}
 header h1{font-size:112px}header small{font-size:14px}
 `,

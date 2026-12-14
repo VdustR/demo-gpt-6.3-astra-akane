@@ -18,7 +18,7 @@ const fields = labels
   )
   .join("");
 const studioPanel = `<style>
-main :is(header,nav,aside,output,#story,#wind,#reveal,#fireflies,#water){display:none!important}
+main :is(header,nav,aside,output,#repo,#story,#wind,#reveal,#fireflies,#water){display:none!important}
 #portrait{pointer-events:none}
 #studio{position:fixed;inset:0 0 0 auto;width:clamp(324px,31vw,462px);padding:clamp(20px,3vw,52px);display:flex;flex-direction:column;justify-content:safe center;background:linear-gradient(130deg,#261621fa,#0e0d19);overflow:auto;border-left:1px solid #ad794a77;color:#fde2ba}
 #studio h2{font:normal 32px 'Songti TC',serif;margin:6px 0 20px;letter-spacing:.16em}
