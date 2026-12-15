@@ -4,6 +4,7 @@ in vec2 pos;
 out vec2 uv;
 out vec2 posed;
 uniform vec3 lamp;
+uniform float west,east,plumeTip,flyaway;
 uniform float roots,mid,ends,velvet,seat,tuck,motion;
 uniform float yaw,pitch,weight,cloth,locks,ribbon;
 uniform highp int part;
@@ -23,26 +24,42 @@ void main(){
   v.x+=f*(54.*sin(.92*t-2.5*f)+98.*tail+48.*delay);
   v.y+=f*31.*cos(t-1.8*f);
   p=vec2(811.,1165.)+rot(v,.04+.086*sin(t*.74)+tail*.18);
- }else if(part>=6){
+ }else if(part>=2&&part<=7){
   float f=clamp((p.y-225.)/875.,0.,1.);
-  vec2 strand=(p-vec2(921,250))*vec2(-.132,.244);
-  strand.x+=f*(13.*mid+f*(18.*ends+13.*tuck-10.*pitch));
-  p=head+move+rot(vec2(51.+11.*yaw,-159.+9.*pitch)+rot(strand,-.142-.1*roots),tilt);
-  if(part==6)p+=vec2(-3.,5.)+4.*lamp.z*(p-lamp.xy)*inversesqrt(dot(p-lamp.xy,p-lamp.xy)+9800.);
- }else if(part>=4){
-  float side=part==4?-1.:1.;
-  float f=clamp((p.y-225.)/875.,0.,1.);
-  vec2 v=(p-vec2(921,250))*vec2(-side*.39,.44);
-  v.x+=f*f*(18.*locks+13.*motion*sin(t*1.42-f*3.+side)+14.*delay+23.*ends)+side*18.*sin(f*3.);
-  float swing=side*(.18+.046*motion*sin(t*1.26+side))+.17*breeze+.056*locks;
-  p=head+move+rot(vec2(side*112.-12.*yaw,-126.)+rot(v,-swing),tilt*.81);
- }else if(part>=2){
-  float f=clamp((p.y-225.)/875.,0.,1.);
-  vec2 v=(p-vec2(921,250))*vec2(.309,.263);
-  v.x+=f*f*(lag*14.+locks*9.+6.*motion*sin(t*1.7-2.*f)+9.*sin(t*3.4)*breeze-16.*ends);
-  float angle=.137+.225*roots+.084*mid+.032*motion*sin(t*1.38)-.031*lean;
-  p=head+move+rot(vec2(-58.+24.*yaw,-164.+8.*pitch)+rot(v,angle),tilt);
-  if(part==2){vec2 d=p-lamp.xy; p+=vec2(4.,8.)+d*inversesqrt(dot(d,d)+25000.)*lamp.z*10.;}
+  float side=part==4||part==2||part==3?-1.:1.;
+  float gust=side<0.?west:east;
+  float phase=1.66*t-4.7*f+side*1.8;
+  float bend=mix(gust,side<0.?ends:plumeTip,f);
+  float roll=(.48*bend+.4*locks+.24*yaw+.22*motion*sin(phase))*f;
+  // Twist around the painted lock's curved center line, keeping the root pinned.
+  float spine=908.-92.*smoothstep(.0,.37,f)-96.*smoothstep(.37,.56,f)+127.*smoothstep(.61,.8,f);
+  float width=cos(clamp(roll*1.32,-1.14,1.14));
+  vec2 strand=vec2(spine+(p.x-spine)*width-921.,p.y-250.);
+  strand.y+=sin(roll)*(p.x-spine)*.33;
+  float lift=f*f*(22.*bend*bend+8.*motion*sin(phase));
+  if(part>=6){
+   strand*=vec2(-.132,.244);
+   strand.x+=f*(13.*mid+f*(16.*plumeTip+13.*tuck-10.*pitch));
+   strand.y-=lift*.48;
+   p=head+move+rot(vec2(51.+11.*yaw,-159.+9.*pitch)+rot(strand,-.142-.1*roots),tilt);
+  }else if(part>=4){
+   strand*=vec2(-side*.39,.44);
+   strand.x+=f*f*(18.*locks+12.*motion*sin(phase)+14.*delay+27.*bend)+side*18.*sin(f*3.);
+   strand.y-=lift;
+   float swing=side*(.18+.046*motion*sin(t*1.26+side))+.17*gust+.056*locks;
+   p=head+move+rot(vec2(side*112.-12.*yaw,-126.)+rot(strand,-swing),tilt*.81);
+  }else{
+   strand*=vec2(.309,.263);
+   strand.x+=f*f*(lag*14.+locks*9.+6.*motion*sin(phase)+9.*sin(t*3.4)*breeze-16.*ends);
+   strand.y-=lift*.72;
+   float angle=.137+.225*roots+.084*mid+.032*motion*sin(t*1.38)-.031*lean;
+   p=head+move+rot(vec2(-58.+24.*yaw,-164.+8.*pitch)+rot(strand,angle),tilt);
+  }
+  if(part==2||part==6){
+   vec2 d=p-lamp.xy;
+   float gap=1.+f*(.48+.33*side*yaw+.25*abs(roll));
+   p+=gap*(vec2(-2.*side,4.)+d*inversesqrt(dot(d,d)+9800.)*lamp.z*7.);
+  }
  }else{
   if(p.y<0.){
    float tip=p.x<690.?509.:804.;
@@ -56,9 +73,22 @@ void main(){
   h.x+=zone(vec2(801,40),vec2(84,96))*(-14.*yaw+12.*ear+3.*cos(1.6*t));
   p=mix(p,h,mask);
   float hair=zone(vec2(1032,348),vec2(128,100));
-  p+=hair*vec2(23.*breeze+lag*17.+5.*motion*sin(2.*t),-23.*breeze-12.*ends+5.*motion*cos(1.5*t));
-  p.x+=zone(vec2(524,343),vec2(67,92))*(-19.*breeze+15.*lag+4.*motion*sin(t*1.8)-7.*mid);
-  p.x+=zone(vec2(862,435),vec2(31,76))*(8.*pendant+6.*lag+3.*motion*sin(t*2.8)+6.*delay);
+  p+=hair*vec2(26.*east+lag*17.+4.*motion*sin(2.*t),-21.*east-13.*plumeTip+4.*motion*cos(1.5*t));
+  p.x+=zone(vec2(524,343),vec2(67,92))*(11.*west+15.*lag+4.*motion*sin(t*1.8)-7.*mid);
+  if(part==8){
+   float f=smoothstep(0.,54.,531.-pos.x)*smoothstep(212.,244.,pos.y)*(1.-smoothstep(396.,447.,pos.y));
+   p+=f*vec2(5.*west,-13.*west+6.*locks+5.*motion*sin(2.15*t+pos.y*.026));
+  }
+  if(part>=9){
+   float f=smoothstep(986.,1100.,pos.x);
+   float wave=motion*sin(t*2.4-4.*f+pos.y*.018);
+   float fork=(1.-smoothstep(1057.,1088.,pos.x))*smoothstep(286.,315.,pos.y)*(1.-smoothstep(341.,390.,pos.y));
+   float curl=mix(part==11?plumeTip:east,east,fork);
+   float split=part==11?1.:-1.;
+   p+=f*vec2(6.*curl-8.*curl*curl+3.*wave,-28.*curl+split*(1.-fork)*(9.*curl+5.*wave));
+   if(part==9)p.y+=smoothstep(1041.,1103.,pos.x)*(-18.*flyaway+7.*motion*sin(3.*t-6.*f));
+  }
+  p.x+=zone(vec2(862,435),vec2(31,76))*(8.*pendant+3.*(east-plumeTip)+6.*lag+3.*motion*sin(t*2.8)+6.*delay);
   p.x+=zone(vec2(912,289),vec2(14,52))*(6.*lag+3.*motion*sin(t*3.1)+6.*breeze);
   float collar=zone(vec2(756.,463.),vec2(177.,87.));
   p+=collar*vec2(-2.8*weight,-2.4*breath+1.4*cloth);

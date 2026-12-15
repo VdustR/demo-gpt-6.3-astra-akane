@@ -63,7 +63,7 @@ function flowers(c,front,age,storm){
   const extra=i>=54
   const seed=i*2.411
   const f=(i*.618+current*(.028+.004*(i%5)))%1
-  const x=extra?((i*.371+age*(.19+.017*(i%6))+3)%1)*(w+120)-60:((i*.389+.12*Math.sin(seed+f*4)-.22*f-.54*gust+2)%1)*(w+120)-60
+  const x=extra?((i*.371+age*(.19+.017*(i%6))+3)%1)*(w+120)-60:((i*.389+.12*Math.sin(seed+f*4)-.22*f+.54*gust+2)%1)*(w+120)-60
   const y=extra?h*(.48+.38*Math.sin(seed)+.12*Math.sin(age*2.6+seed)-.08*age/3):f*(h+160)-80+Math.sin(seed+current*1.8)*11
   const k=(extra?1.42:1)*(front?1.2:.46)*(.55+.43*Math.sin(seed))*Math.min(1.5,h/820)
   c.save();c.translate(x,y);c.rotate(current*1.5+seed+gust*4)
@@ -180,13 +180,17 @@ function frame(now){
  const mid=spring('mid',roots,6.6,.63)
  const ends=spring('ends',mid,5.15,.56)
  const locks=clamp(spring('locks',yaw+.55*breeze,4.2,.52)-yaw)
- const velvet=spring('hem',weight-.22*breeze,5.3,.69)
+ const west=spring('west',.83*breeze+.22*lag,9.5,.68)
+ const east=spring('east',.74*delay+.26*west-.17*yaw,7.6,.67)
+ const plumeTip=spring('plumeTip',east+.21*locks,5.3,.53)
+ const flyaway=spring('flyaway',.76*east+.24*breeze+.32*(east-plumeTip),10.8,.48)
+ const velvet=spring('hem',weight+.29*delay,5.3,.69)
  const seat=spring('seat',.72*weight+.28*lean,4.8,.86)
  const tuck=clamp(spring('tuck',.62*lag+.53*ends,6.41,.53))
- const ribbon=clamp(spring('ribbon',pitch+breeze*.71,6.1,.54)-pitch)
+ const ribbon=clamp(spring('ribbon',pitch+west*.71,6.1,.54)-pitch)
  const inhale=1.53*t+.19*Math.sin(.61*t)+.21*Math.sin(t*1.53)
  const breath=Math.sin(inhale)*(.89-.21*still+.07*Math.sin(t*.43))
- const cloth=spring('cloth',breath+.3*weight,4.3,.7)
+ const cloth=spring('cloth',breath+.3*weight+.32*delay,4.3,.7)
  const nod=.35*hush+pet*.83+.55*warm+.76*smooth(2.65,3.3,age)*(1-smooth(3.95,4.65,age))+.3*aside+.23*soft-.14*lift
  const tilt=.081*lean+.017*Math.sin(t*.93)*(.9-.76*still)+nod*.086+breeze*.046+.043*listen-.035*meet
  const pendant=clamp((spring('pendant',tilt,9,.38)-tilt)*7)
@@ -198,7 +202,7 @@ function frame(now){
  const smile=Math.max(.99*tease,.4*hush,pet,.85*warm,.62*back,.56*soft,.93*smooth(4.16,4.89,age)*(1-smooth(5.1,6.64,age)))
  const curious=Math.max(.7*warm,lift*.65,back*.45,smooth(.65,1.16,age)*(1-smooth(2.,2.66,age)),smooth(3.22,4.1,age)*(1-smooth(5.4,6.46,age)))
  const halo=smooth(.5,1.04,age)*(1-smooth(1.26,2.33,age))+.65*landing
- const values={roots,mid,ends,velvet,seat,tuck,motion,yaw,pitch,weight,cloth,locks,ribbon,faceLod:Math.max(0,Math.log2(w/(canvas.width*scale))),pendant,curious,halo,t,scale,lean,tilt,nod,reach,wrist,breeze,delay,lag,breath,smile,drift:lean*7+3*Math.sin(.93*t)*(1-.7*still),
+ const values={west,east,plumeTip,flyaway,roots,mid,ends,velvet,seat,tuck,motion,yaw,pitch,weight,cloth,locks,ribbon,faceLod:Math.max(0,Math.log2(w/(canvas.width*scale))),pendant,curious,halo,t,scale,lean,tilt,nod,reach,wrist,breeze,delay,lag,breath,smile,drift:lean*7+3*Math.sin(.93*t)*(1-.7*still),
   bounce:spring('inertia',breath,5.8,.62)-breath+pulse*.48,light:1,blush:Math.max(smile,warm),
   ear:ears+(kind==='ear'?pulse:.14*motion*Math.sin(2.4*t)-pet*.48),tail:swish+(kind==='tail'?Math.sin(a*6)*Math.exp(-a*1.48):0)}
  tailAngle=.04+.086*Math.sin(t*.74)+values.tail*.18
@@ -220,9 +224,13 @@ function frame(now){
  gl.uniform2f(loc.look,x,y);gl.uniform2f(loc.blink,Math.max(wink,blink),blink)
  gl.uniform3f(loc.lamp,(bx-ox)/scale,(by-oy)/scale,energy)
  gl.clear(gl.COLOR_BUFFER_BIT)
- for(const part of [1,4,5,0,6,7,2,3]){
+ for(const part of [1,4,5,0,11,10,9,8,6,7,2,3]){
   const [start,count]=regions[part]
+  // Cast only onto pixels already covered by the portrait.
+  const shadow=part===2||part===6
+  if(shadow)gl.blendFunc(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
   gl.uniform1i(loc.part,part);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,start*4)
+  if(shadow)gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
  }
  if(!holding&&a>2.25)$('output').style.opacity=0
  if(!document.body.dataset.ready){note.hidden=true;document.body.dataset.ready='1'}
