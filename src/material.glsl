@@ -27,7 +27,7 @@ void main(){
  vec3 amber=vec3(1.,.49,.136);
  vec3 pale=vec3(1.,.78,.425);
  vec3 sky=vec3(.21,.51,.69);
- if(part!=0){
+ if(part>0&&part<8){
   vec2 point=p/vec2(1024,1536);
   vec4 a=part==1?texture(plume,point):texture(sheet,point);
   if(part>1)a*=smoothstep(222.,340.,p.y);
@@ -41,13 +41,16 @@ void main(){
   vec3 hair=a.rgb/a.a;
   float rim=1.-(part==1?texture(plume,point+vec2(-.009,-.012)).a:texture(sheet,point+vec2(.009,-.006)).a);
   float band=p.y+.37*p.x-632.+57.*lean+18.*pitch;
+  if(part!=1)band+=51.*locks-68.*dir.x*falloff+28.*yaw;
   float sheen=gauss(band/71.)+.61*gauss((band+56.)/15.);
   hair+=pale*falloff*.09*sheen;
+  if(part!=1)hair+=sheen*(.024*sky+.098*amber*falloff)*smoothstep(.08,.36,hair.r);
   hair=illuminate(hair*vec3(.94,.925,.99),amber*falloff*(.42+rim)+sky*(.18*rim+.071*sheen));
   if(part==4||part==5)hair*=vec3(.75,.64,.8);
   color=vec4(hair*a.a,a.a);return;
  }
  bool left=p.x<721.;
+ float visibleEye=0.;
  float closing=left?blink.x:blink.y;
  vec2 center=left?vec2(679.,279.):vec2(770.,247.);
  vec2 e=localAxis(p-center);
@@ -57,18 +60,19 @@ void main(){
  vec4 texel=texture(art,coord);
  float a=texel.a;
  if(a<.003)discard;
- vec3 rgb=texel.rgb/a;
+ vec3 rgb=uncover(texel.rgb/a,art,p,left,false);
  if(abs(e.x)<42.&&e.y>-42.&&e.y<22.){
   if(e.y< -14.){
    float brow=bell(e+vec2(0.,30.),vec2(24.,8.));
    float raise=(left?1.84:3.14)*curious+look.y*-.68-.67*closing;
    vec2 q=e+vec2(0.,raise*brow*(1.-smoothstep(32.,42.,abs(e.x))));
-   rgb=textureLod(art,(center+artAxis(q))/1254.,faceLod).rgb;
+   rgb=facePaint(art,center+artAxis(q),left,false);
   }else{
-   rgb=eyelid(rgb,center,e,gaze,closing,left);
+   rgb=eyelid(rgb,center,e,gaze,closing,left,visibleEye);
   }
  }
  if(abs(m.x)<42.&&abs(m.y)<23.)rgb=mouth(rgb,m);
+ rgb=layHair(rgb,p,left,dir,falloff);
  float face=bell(p-vec2(735.,270.),vec2(139.,139.));
  float relief=face*(.15*yaw*clamp((p.x-730.)/91.,-1.,1.)+.07*pitch*(p.y-245.)/102.);
  float ridge=bell(p-vec2(732.-yaw*9.,302.),vec2(9.,18.));
@@ -114,11 +118,23 @@ void main(){
   rgb*=1.-.31*contact*bell(touch+vec2(1.,4.),vec2(8.,3.));
  }
  add+=pale*glove*falloff*(.023+.43*smoothstep(.26,.6,rgb.r));
+ if(p.y<440.&&p.x>465.&&p.x<1120.){
+  float sideHair=bell(p-vec2(568.,259.),vec2(71.,114.))+bell(p-vec2(974.,334.),vec2(103.,83.));
+  float line=p.y+.43*(p.x-557.)-233.-.68*max(p.x-691.,0.)+30.*yaw-34.*dir.x+26.*locks;
+  float shine=gauss(line/33.)+.61*gauss((line-23.)/6.);
+  add+=sideHair*shine*hair*(sky*.092+amber*falloff*.23);
+ }
+ if(part>=8){
+  float along=part==8?p.y:p.x;
+  float stripe=gauss((along-(part==8?325.:1030.)+22.*yaw+24.*dir.x+17.*locks)/18.);
+  float freeEnd=part==8?1.-smoothstep(494.,534.,p.x):smoothstep(986.,1024.,p.x);
+  add+=freeEnd*stripe*(.055*sky+.21*amber*falloff)*smoothstep(.12,.54,rgb.r);
+ }
  add+=vec3(.96,.23,.045)*cheek*scatterLight*.49;
  add+=pale*halo*.056*soft;
  rgb=illuminate(rgb,add);
  vec2 iris=e-gaze;
- float clearEye=(1.-smoothstep(.04,.63,closing))*bell(iris,vec2(13.,7.))*smoothstep(-3.,-.2,e.y-7.*closing)*(1.-smoothstep(4.5,6.,e.y));
+ float clearEye=visibleEye*bell(iris,vec2(13.,7.));
  vec2 core=iris+.33*gaze-vec2(-1.15+.63*yaw,1.25+4.*closing+.36*pitch);
  vec2 z=iris-vec2(dir.x*4.,dir.y*2.3);
  float wingSpan=1.55+2.14*flutter;
